@@ -85,6 +85,27 @@ A color bar (blue → red) driven by raw multitouch data from
 placement; not suitable for distinguishing click stages. See experimental results
 below for why.
 
+> **TODO (2026-12-20): offsets 48 and 92 are probably not size / pressure.**
+> Compared against the `MTTouch` struct in
+> [OpenMultitouchSupport](https://github.com/krishkrosh/OpenMultitouchSupport)
+> (`Framework/OpenMultitouchSupportXCF/OpenMTInternal.h`), which matches every
+> offset confirmed below (32/36/56/60/64):
+>
+> | offset | name used here | field in OMS header |
+> |---|---|---|
+> | 48 | `SIZE_OFF` (contact size) | `total` — total capacitance |
+> | **52** | *(not read)* | **`pressure`** |
+> | 92 | `PRESSURE_OFF` | `density` — capacitance per area |
+>
+> So both values in the experiments below are capacitive, not force. That explains
+> why the ratio tracks contact *type* and why "Hard click" scores lower than a light
+> touch. [TrackWeight](https://github.com/KrishKrosh/TrackWeight) reads `pressure`
+> (offset 52) and treats it as grams (`ScaleViewModel.swift`).
+>
+> To fix later: add `FORCE_OFF = 52`, re-run `tools/measure_contact.py` with it,
+> check whether it follows applied force / object weight, then rename
+> `SIZE_OFF` → `TOTAL_OFF` and `PRESSURE_OFF` → `DENSITY_OFF`.
+
 ### How it works
 
 The trackpad bar reads raw multitouch data from Apple's private
